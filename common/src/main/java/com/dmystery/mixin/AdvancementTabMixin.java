@@ -74,9 +74,14 @@ public abstract class AdvancementTabMixin implements AdvancementTabExtension {
         int vanillaWidth = ((AdvancementTabTypeAccessor) (Object) AdvancementTabType.ABOVE)
                 .modernAdvancements$getWidth();
 
-        // The vanilla icon remains 16px wide and is centered in the compressed tab.
-        int iconOffset = (width - vanillaWidth) / 2;
-        AdvancementTabType.ABOVE.drawIcon(graphics, x + iconOffset, y, index, this.display.getIcon());
+        // Scale the icon with its tab so dense rows never have icons spilling into neighbours.
+        int tabX = x + AdvancementScreenLayout.getTabX(AdvancementTabType.ABOVE, index);
+        graphics.pose().pushPose();
+        graphics.pose().translate(tabX, 0.0F, 0.0F);
+        graphics.pose().scale(width / (float) vanillaWidth, 1.0F, 1.0F);
+        graphics.pose().translate(-tabX, 0.0F, 0.0F);
+        AdvancementTabType.ABOVE.drawIcon(graphics, x, y, index, this.display.getIcon());
+        graphics.pose().popPose();
         ci.cancel();
     }
 
