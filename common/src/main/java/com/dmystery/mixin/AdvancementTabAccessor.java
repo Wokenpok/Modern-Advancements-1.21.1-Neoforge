@@ -27,6 +27,7 @@ public interface AdvancementTabAccessor {
     @Accessor("scrollY")
     void modernAdvancements$setScrollY(double y);
 
+    @Mutable
     @Accessor("type")
     void modernAdvancements$setType(AdvancementTabType type);
 
