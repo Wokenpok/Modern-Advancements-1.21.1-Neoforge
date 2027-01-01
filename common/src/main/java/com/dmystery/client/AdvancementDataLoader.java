@@ -1,5 +1,7 @@
 package com.dmystery.client;
 
+import com.google.gson.Gson;
+import com.google.gson.JsonElement;
 import com.mojang.logging.LogUtils;
 import com.mojang.serialization.JsonOps;
 import net.minecraft.advancements.Advancement;
@@ -8,7 +10,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.packs.PackType;
@@ -24,6 +25,7 @@ import java.util.Map;
 
 public class AdvancementDataLoader {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Gson GSON = new Gson();
     private static List<AdvancementHolder> cachedVanillaAdvancements = null;
 
     private static final List<ResourceLocation> CANONICAL_ROOTS = List.of(
@@ -105,20 +107,28 @@ public class AdvancementDataLoader {
                 PackType.SERVER_DATA,
                 List.of(minecraft.getVanillaPackResources())
         )) {
-            Map<ResourceLocation, Advancement> rawAdvancements = new HashMap<>();
+            Map<ResourceLocation, JsonElement> rawJson = new HashMap<>();
             SimpleJsonResourceReloadListener.scanDirectory(
                     resourceManager,
-                    new FileToIdConverter("advancements", ".json"),
-                    registryAccess.createSerializationContext(JsonOps.INSTANCE),
-                    Advancement.CODEC,
-                    rawAdvancements
+                    "advancements",
+                    GSON,
+                    rawJson
             );
 
             List<AdvancementHolder> holders = new ArrayList<>();
-            for (Map.Entry<ResourceLocation, Advancement> entry : rawAdvancements.entrySet()) {
-                if (entry.getValue().display().isPresent()) {
-                    holders.add(new AdvancementHolder(entry.getKey(), entry.getValue()));
-                }
+            var ops = registryAccess.createSerializationContext(JsonOps.INSTANCE);
+            for (Map.Entry<ResourceLocation, JsonElement> entry : rawJson.entrySet()) {
+                Advancement.CODEC.parse(ops, entry.getValue())
+                        .resultOrPartial(error -> LOGGER.error(
+                                "Modern Advancements: Failed to decode advancement {}: {}",
+                                entry.getKey(),
+                                error
+                        ))
+                        .ifPresent(advancement -> {
+                            if (advancement.display().isPresent()) {
+                                holders.add(new AdvancementHolder(entry.getKey(), advancement));
+                            }
+                        });
             }
 
             cachedVanillaAdvancements = List.copyOf(holders);
