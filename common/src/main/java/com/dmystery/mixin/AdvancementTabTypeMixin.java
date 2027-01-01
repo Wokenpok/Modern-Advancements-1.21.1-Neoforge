@@ -10,18 +10,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(AdvancementTabType.class)
 public class AdvancementTabTypeMixin {
     @Inject(method = "getX", at = @At("HEAD"), cancellable = true)
-    private void onGetX(int index, CallbackInfoReturnable<Integer> cir) {
+    private void modernAdvancements$moveAllTabsToTopRow(int index, CallbackInfoReturnable<Integer> cir) {
         AdvancementTabType type = (AdvancementTabType) (Object) this;
-        if (type == AdvancementTabType.RIGHT) {
-            cir.setReturnValue(AdvancementScreenLayout.getWindowWidth() - 4);
-        }
+        cir.setReturnValue(AdvancementScreenLayout.getTabX(type, index));
     }
 
     @Inject(method = "getY", at = @At("HEAD"), cancellable = true)
-    private void onGetY(int index, CallbackInfoReturnable<Integer> cir) {
+    private void modernAdvancements$alignAllTabsToTopRow(int index, CallbackInfoReturnable<Integer> cir) {
         AdvancementTabType type = (AdvancementTabType) (Object) this;
-        if (type == AdvancementTabType.BELOW) {
-            cir.setReturnValue(AdvancementScreenLayout.getWindowHeight() - 4);
-        }
+        cir.setReturnValue(AdvancementScreenLayout.getTabY(type));
     }
 }
