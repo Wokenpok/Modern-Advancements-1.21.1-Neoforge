@@ -176,17 +176,10 @@ public abstract class AdvancementsScreenMixin extends Screen {
 
     @Inject(method = "repositionElements", at = @At("HEAD"), cancellable = true)
     private void onRepositionElements(CallbackInfo ci) {
-        boolean hasBottomTabs = false;
-        for (AdvancementTab tab : this.tabs.values()) {
-            if (tab.getType() == AdvancementTabType.BELOW) {
-                hasBottomTabs = true;
-                break;
-            }
-        }
-        AdvancementScreenLayout.update(this.width, this.height, hasBottomTabs);
+        AdvancementScreenLayout.update(this.width, this.height, this.tabs.values());
         int winW = AdvancementScreenLayout.getWindowWidth();
-        this.leftPos = Math.max(8, (this.width - winW) / 2);
-        this.topPos = 48;
+        this.leftPos = Math.max(0, (this.width - winW) / 2);
+        this.topPos = AdvancementScreenLayout.getTopPos();
         this.modernAdvancements$gearW = 18;
         this.modernAdvancements$gearH = 14;
         this.modernAdvancements$gearX = this.leftPos + winW - this.modernAdvancements$gearW;
@@ -361,8 +354,8 @@ public abstract class AdvancementsScreenMixin extends Screen {
     private void onMouseClicked(double mouseX, double mouseY, int button, CallbackInfoReturnable<Boolean> cir) {
         // Ensure leftPos and topPos are calculated
         int winW = AdvancementScreenLayout.getWindowWidth();
-        this.leftPos = Math.max(8, (this.width - winW) / 2);
-        this.topPos = 48;
+        this.leftPos = Math.max(0, (this.width - winW) / 2);
+        this.topPos = AdvancementScreenLayout.getTopPos();
 
         // 0. Check click on settings gear button (18x14):
         if (button == 0 && modernAdvancements$gearW > 0) {
@@ -652,8 +645,8 @@ public abstract class AdvancementsScreenMixin extends Screen {
 
         int winW = AdvancementScreenLayout.getWindowWidth();
         int winH = AdvancementScreenLayout.getWindowHeight();
-        this.leftPos = Math.max(8, (this.width - winW) / 2);
-        this.topPos = 48;
+        this.leftPos = Math.max(0, (this.width - winW) / 2);
+        this.topPos = AdvancementScreenLayout.getTopPos();
 
         this.renderInside(graphics, mouseX, mouseY, this.leftPos, this.topPos);
         this.renderWindow(graphics, this.leftPos, this.topPos);
