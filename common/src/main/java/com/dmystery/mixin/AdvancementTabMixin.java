@@ -7,7 +7,6 @@ import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -103,7 +102,6 @@ public abstract class AdvancementTabMixin implements AdvancementTabExtension {
         for (int col = -1; col <= cols; col++) {
             for (int row = -1; row <= rows; row++) {
                 graphics.blit(
-                        RenderType::guiTextured,
                         bg,
                         tileOffsetX + col * 16,
                         tileOffsetY + row * 16,
