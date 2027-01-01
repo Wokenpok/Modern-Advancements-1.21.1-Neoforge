@@ -24,7 +24,6 @@ import net.minecraft.client.gui.screens.advancements.AdvancementTabType;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.client.gui.screens.advancements.AdvancementsScreen;
 import net.minecraft.client.multiplayer.ClientAdvancements;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
@@ -225,36 +224,36 @@ public abstract class AdvancementsScreenMixin extends Screen {
     private void modernAdvancements$renderWindowFrame(GuiGraphics graphics, int x, int y, int w, int h) {
         // 9-slice rendering for the enlarged window frame
         // 1. Four corners
-        graphics.blit(RenderType::guiTextured, WINDOW_LOCATION, x, y, 0.0F, 0.0F, 9, 18, 256, 256);
-        graphics.blit(RenderType::guiTextured, WINDOW_LOCATION, x + w - 9, y, 243.0F, 0.0F, 9, 18, 256, 256);
-        graphics.blit(RenderType::guiTextured, WINDOW_LOCATION, x, y + h - 9, 0.0F, 131.0F, 9, 9, 256, 256);
-        graphics.blit(RenderType::guiTextured, WINDOW_LOCATION, x + w - 9, y + h - 9, 243.0F, 131.0F, 9, 9, 256, 256);
+        graphics.blit(WINDOW_LOCATION, x, y, 0.0F, 0.0F, 9, 18, 256, 256);
+        graphics.blit(WINDOW_LOCATION, x + w - 9, y, 243.0F, 0.0F, 9, 18, 256, 256);
+        graphics.blit(WINDOW_LOCATION, x, y + h - 9, 0.0F, 131.0F, 9, 9, 256, 256);
+        graphics.blit(WINDOW_LOCATION, x + w - 9, y + h - 9, 243.0F, 131.0F, 9, 9, 256, 256);
 
         // 2. Top edge
         for (int currX = x + 9; currX < x + w - 9; ) {
             int segW = Math.min(200, x + w - 9 - currX);
-            graphics.blit(RenderType::guiTextured, WINDOW_LOCATION, currX, y, 9.0F, 0.0F, segW, 18, 256, 256);
+            graphics.blit(WINDOW_LOCATION, currX, y, 9.0F, 0.0F, segW, 18, 256, 256);
             currX += segW;
         }
 
         // 3. Bottom edge
         for (int currX = x + 9; currX < x + w - 9; ) {
             int segW = Math.min(200, x + w - 9 - currX);
-            graphics.blit(RenderType::guiTextured, WINDOW_LOCATION, currX, y + h - 9, 9.0F, 131.0F, segW, 9, 256, 256);
+            graphics.blit(WINDOW_LOCATION, currX, y + h - 9, 9.0F, 131.0F, segW, 9, 256, 256);
             currX += segW;
         }
 
         // 4. Left edge
         for (int currY = y + 18; currY < y + h - 9; ) {
             int segH = Math.min(100, y + h - 9 - currY);
-            graphics.blit(RenderType::guiTextured, WINDOW_LOCATION, x, currY, 0.0F, 18.0F, 9, segH, 256, 256);
+            graphics.blit(WINDOW_LOCATION, x, currY, 0.0F, 18.0F, 9, segH, 256, 256);
             currY += segH;
         }
 
         // 5. Right edge
         for (int currY = y + 18; currY < y + h - 9; ) {
             int segH = Math.min(100, y + h - 9 - currY);
-            graphics.blit(RenderType::guiTextured, WINDOW_LOCATION, x + w - 9, currY, 243.0F, 18.0F, 9, segH, 256, 256);
+            graphics.blit(WINDOW_LOCATION, x + w - 9, currY, 243.0F, 18.0F, 9, segH, 256, 256);
             currY += segH;
         }
     }
