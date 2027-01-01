@@ -2,8 +2,10 @@ package com.dmystery.mixin;
 
 import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
+import net.minecraft.client.gui.screens.advancements.AdvancementTabType;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Mutable;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
 import java.util.Map;
@@ -24,4 +26,10 @@ public interface AdvancementTabAccessor {
 
     @Accessor("scrollY")
     void modernAdvancements$setScrollY(double y);
+
+    @Accessor("type")
+    void modernAdvancements$setType(AdvancementTabType type);
+
+    @Accessor("index")
+    void modernAdvancements$setIndex(int index);
 }
