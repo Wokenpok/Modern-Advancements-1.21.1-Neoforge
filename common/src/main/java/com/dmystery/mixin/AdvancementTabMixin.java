@@ -6,6 +6,7 @@ import net.minecraft.advancements.AdvancementHolder;
 import net.minecraft.advancements.DisplayInfo;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.gui.screens.advancements.AdvancementTab;
+import net.minecraft.client.gui.screens.advancements.AdvancementTabType;
 import net.minecraft.client.gui.screens.advancements.AdvancementWidget;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.ResourceLocation;
@@ -18,6 +19,7 @@ import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import java.util.Map;
 
@@ -42,6 +44,55 @@ public abstract class AdvancementTabMixin implements AdvancementTabExtension {
     @Override
     public AdvancementWidget modernAdvancements$getHovered() {
         return this.modernAdvancements$hovered;
+    }
+
+    @Inject(method = "drawTab", at = @At("HEAD"), cancellable = true)
+    private void modernAdvancements$drawAsTopTab(GuiGraphics graphics, int x, int y, boolean selected, CallbackInfo ci) {
+        AdvancementTab tab = (AdvancementTab) (Object) this;
+        int index = AdvancementScreenLayout.getTabIndex(tab);
+        int width = AdvancementScreenLayout.getTabWidth();
+        int vanillaWidth = ((AdvancementTabTypeAccessor) (Object) AdvancementTabType.ABOVE)
+                .modernAdvancements$getWidth();
+        int tabX = x + AdvancementScreenLayout.getTabX(AdvancementTabType.ABOVE, index);
+        int tabY = y + AdvancementScreenLayout.getTabY(AdvancementTabType.ABOVE);
+
+        // Draw the real ABOVE texture, compressing only its background to the allocated slot width.
+        graphics.pose().pushPose();
+        graphics.pose().translate(tabX, tabY, 0.0F);
+        graphics.pose().scale(width / (float) vanillaWidth, 1.0F, 1.0F);
+        graphics.pose().translate(-tabX, -tabY, 0.0F);
+        AdvancementTabType.ABOVE.draw(graphics, x, y, selected, index);
+        graphics.pose().popPose();
+        ci.cancel();
+    }
+
+    @Inject(method = "drawIcon", at = @At("HEAD"), cancellable = true)
+    private void modernAdvancements$drawIconInTopTab(GuiGraphics graphics, int x, int y, CallbackInfo ci) {
+        AdvancementTab tab = (AdvancementTab) (Object) this;
+        int index = AdvancementScreenLayout.getTabIndex(tab);
+        int width = AdvancementScreenLayout.getTabWidth();
+        int vanillaWidth = ((AdvancementTabTypeAccessor) (Object) AdvancementTabType.ABOVE)
+                .modernAdvancements$getWidth();
+
+        // The vanilla icon remains 16px wide and is centered in the compressed tab.
+        int iconOffset = (width - vanillaWidth) / 2;
+        AdvancementTabType.ABOVE.drawIcon(graphics, x + iconOffset, y, index, this.display.getIcon());
+        ci.cancel();
+    }
+
+    @Inject(method = "isMouseOver", at = @At("HEAD"), cancellable = true)
+    private void modernAdvancements$useTopTabHitbox(int x, int y, double mouseX, double mouseY,
+            CallbackInfoReturnable<Boolean> cir) {
+        AdvancementTab tab = (AdvancementTab) (Object) this;
+        int index = AdvancementScreenLayout.getTabIndex(tab);
+        int tabX = x + AdvancementScreenLayout.getTabX(AdvancementTabType.ABOVE, index);
+        int tabY = y + AdvancementScreenLayout.getTabY(AdvancementTabType.ABOVE);
+        int width = AdvancementScreenLayout.getTabWidth();
+        int height = ((AdvancementTabTypeAccessor) (Object) AdvancementTabType.ABOVE)
+                .modernAdvancements$getHeight();
+
+        cir.setReturnValue(mouseX >= tabX && mouseX < tabX + width
+                && mouseY >= tabY && mouseY < tabY + height);
     }
 
     @Inject(method = "scroll", at = @At("HEAD"), cancellable = true)
