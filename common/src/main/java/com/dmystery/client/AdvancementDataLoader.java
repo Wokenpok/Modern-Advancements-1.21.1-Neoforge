@@ -8,7 +8,6 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientAdvancements;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.core.RegistryAccess;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.FileToIdConverter;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
@@ -109,7 +108,7 @@ public class AdvancementDataLoader {
             Map<ResourceLocation, Advancement> rawAdvancements = new HashMap<>();
             SimpleJsonResourceReloadListener.scanDirectory(
                     resourceManager,
-                    FileToIdConverter.registry(Registries.ADVANCEMENT),
+                    new FileToIdConverter("advancements", ".json"),
                     registryAccess.createSerializationContext(JsonOps.INSTANCE),
                     Advancement.CODEC,
                     rawAdvancements
