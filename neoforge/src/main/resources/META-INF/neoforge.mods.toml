@@ -7,7 +7,7 @@ issueTrackerURL = "https://github.com/dmystery908-jpg/Modern-Advancements-mod/is
 modId = "modern_advancements"
 version = "${version}"
 displayName = "Modern Advancements"
-authors = "dmystery"
+authors = "dmystery; 1.21.1 NeoForge backport maintained by Wokenpok"
 description = '''
 Client-side UI and quality-of-life overhaul for advancements: fullscreen tree with zoom, interactive criteria inspector, HUD tracking, and progress bars.
 '''
@@ -16,16 +16,16 @@ logoFile = "assets/modern_advancements/icon.png"
 [[dependencies.modern_advancements]]
 modId = "neoforge"
 type = "required"
-versionRange = "[21.4.157,)"
+versionRange = "[21.1,)"
 ordering = "NONE"
-side = "BOTH"
+side = "CLIENT"
 
 [[dependencies.modern_advancements]]
 modId = "minecraft"
 type = "required"
-versionRange = "[1.21.2,1.21.12)"
+versionRange = "[1.21.1,1.21.2)"
 ordering = "NONE"
-side = "BOTH"
+side = "CLIENT"
 
 [[mixins]]
 config = "modern_advancements.mixins.json"
