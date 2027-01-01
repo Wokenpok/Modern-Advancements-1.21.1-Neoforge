@@ -857,34 +857,23 @@ public abstract class AdvancementsScreenMixin extends Screen {
         // --- 2. Mini-indicators on Tabs ---
         for (AdvancementTab tab : this.tabs.values()) {
             AdvancementCache.TabStats stats = AdvancementCache.getTabStats(tab);
-            AdvancementTabType type = tab.getType();
-            int tabIndex = tab.getIndex();
-            int tabX = this.leftPos + type.getX(tabIndex);
-            int tabY = this.topPos + type.getY(tabIndex);
-            int tabW = ((AdvancementTabTypeAccessor) (Object) type).modernAdvancements$getWidth();
-            int tabH = ((AdvancementTabTypeAccessor) (Object) type).modernAdvancements$getHeight();
+            int tabIndex = AdvancementScreenLayout.getTabIndex(tab);
+            int tabX = this.leftPos + AdvancementTabType.ABOVE.getX(tabIndex);
+            int tabY = this.topPos + AdvancementTabType.ABOVE.getY(tabIndex);
+            int tabW = AdvancementScreenLayout.getTabWidth();
+            int tabH = ((AdvancementTabTypeAccessor) (Object) AdvancementTabType.ABOVE)
+                    .modernAdvancements$getHeight();
 
             if (ModernAdvancementsConfig.getInstance().showTabBadges) {
                 int indicatorColor = stats.percent() >= 1.0f ? 0xFFFFD700 : 0xFF2ECC71;
-
-                if (type == AdvancementTabType.ABOVE) {
-                    int miniBarX = tabX + 4;
-                    int miniBarY = tabY + tabH - 4;
-                    int miniBarW = tabW - 8;
-                    graphics.fill(miniBarX, miniBarY, miniBarX + miniBarW, miniBarY + 2, 0x90000000);
-                    int miniFillW = (int) Math.round(miniBarW * stats.percent());
-                    if (miniFillW > 0) {
-                        graphics.fill(miniBarX, miniBarY, miniBarX + miniFillW, miniBarY + 2, indicatorColor);
-                    }
-                } else if (type == AdvancementTabType.BELOW) {
-                    int miniBarX = tabX + 4;
-                    int miniBarY = tabY + 2;
-                    int miniBarW = tabW - 8;
-                    graphics.fill(miniBarX, miniBarY, miniBarX + miniBarW, miniBarY + 2, 0x90000000);
-                    int miniFillW = (int) Math.round(miniBarW * stats.percent());
-                    if (miniFillW > 0) {
-                        graphics.fill(miniBarX, miniBarY, miniBarX + miniFillW, miniBarY + 2, indicatorColor);
-                    }
+                int inset = Math.min(4, Math.max(1, tabW / 4));
+                int miniBarX = tabX + inset;
+                int miniBarY = tabY + tabH - 4;
+                int miniBarW = Math.max(1, tabW - inset * 2);
+                graphics.fill(miniBarX, miniBarY, miniBarX + miniBarW, miniBarY + 2, 0x90000000);
+                int miniFillW = (int) Math.round(miniBarW * stats.percent());
+                if (miniFillW > 0) {
+                    graphics.fill(miniBarX, miniBarY, miniBarX + miniFillW, miniBarY + 2, indicatorColor);
                 }
             }
 
